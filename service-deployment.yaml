@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hack-apps-deployment
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  selector:
+    matchLabels:
+      app: hack-application
+  template:
+    metadata:
+      labels:
+        app: hack-application
+    spec:
+      imagePullSecrets:
+      - name: acr-secret
+      containers:
+      - name: hackathon-apps  # Ensure this name matches the container name
+        image: sseosdu.azurecr.io/hackathon-apps:latest
+        imagePullPolicy: Always
+        resources:
+          requests:
+            cpu: "100m"   # Ensure you have a CPU request defined
+            memory: "128Mi"  # Optional: You can also define memory requests
+          limits:
+            cpu: "500m"
+            memory: "256Mi"  # Optional: You can also define memory limits
+        ports:
+        - containerPort: 9000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hackathon-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: hack-application
+  ports:
+    - protocol: TCP
+      port: 80            # Expose port 80 externally
+      targetPort: 9000    # Route traffic to port 9000 inside the pod
