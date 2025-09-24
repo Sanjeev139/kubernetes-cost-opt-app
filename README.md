@@ -1,4 +1,4 @@
-# Hackathon Appliation
+# Smart Kubernetes Cost Optimization Appliation
 
 This is the application for autoscaling the kubernetes cluster based on the demand.
 
